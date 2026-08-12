@@ -2,7 +2,10 @@ import { Request, Response } from "express";
 import { prisma } from "../utils/prisma";
 import { AuthRequest } from "../middleware/auth.middleware";
 
-export const getProducts = async (_req: Request, res: Response) => {
+export const getProducts = async (
+  _req: Request,
+  res: Response
+) => {
   try {
     const products = await prisma.product.findMany({
       orderBy: {
@@ -24,7 +27,10 @@ export const getProducts = async (_req: Request, res: Response) => {
   }
 };
 
-export const getProductById = async (req: Request, res: Response) => {
+export const getProductById = async (
+  req: Request,
+  res: Response
+) => {
   try {
     const id = Number(req.params.id);
 
@@ -89,28 +95,31 @@ export const createProduct = async (
       });
     }
 
-    const existingProduct = await prisma.product.findUnique({
-      where: { sku },
-    });
+    const existingProduct =
+      await prisma.product.findUnique({
+        where: { sku },
+      });
 
     if (existingProduct) {
       return res.status(409).json({
         success: false,
-        message: "Product with this SKU already exists",
+        message:
+          "Product with this SKU already exists",
       });
     }
 
-    const product = await prisma.product.create({
-      data: {
-        name,
-        sku,
-        category,
-        unitPrice,
-        currentStock: currentStock ?? 0,
-        minStock: minStock ?? 0,
-        warehouse,
-      },
-    });
+    const product =
+      await prisma.product.create({
+        data: {
+          name,
+          sku,
+          category,
+          unitPrice,
+          currentStock: currentStock ?? 0,
+          minStock: minStock ?? 0,
+          warehouse,
+        },
+      });
 
     return res.status(201).json({
       success: true,
@@ -141,9 +150,10 @@ export const updateProduct = async (
       });
     }
 
-    const existingProduct = await prisma.product.findUnique({
-      where: { id },
-    });
+    const existingProduct =
+      await prisma.product.findUnique({
+        where: { id },
+      });
 
     if (!existingProduct) {
       return res.status(404).json({
@@ -157,36 +167,37 @@ export const updateProduct = async (
       sku,
       category,
       unitPrice,
-      currentStock,
       minStock,
       warehouse,
     } = req.body;
 
     if (sku && sku !== existingProduct.sku) {
-      const skuExists = await prisma.product.findUnique({
-        where: { sku },
-      });
+      const skuExists =
+        await prisma.product.findUnique({
+          where: { sku },
+        });
 
       if (skuExists) {
         return res.status(409).json({
           success: false,
-          message: "Product with this SKU already exists",
+          message:
+            "Product with this SKU already exists",
         });
       }
     }
 
-    const product = await prisma.product.update({
-      where: { id },
-      data: {
-        name,
-        sku,
-        category,
-        unitPrice,
-        currentStock,
-        minStock,
-        warehouse,
-      },
-    });
+    const product =
+      await prisma.product.update({
+        where: { id },
+        data: {
+          name,
+          sku,
+          category,
+          unitPrice,
+          minStock,
+          warehouse,
+        },
+      });
 
     return res.json({
       success: true,
@@ -217,9 +228,10 @@ export const deleteProduct = async (
       });
     }
 
-    const existingProduct = await prisma.product.findUnique({
-      where: { id },
-    });
+    const existingProduct =
+      await prisma.product.findUnique({
+        where: { id },
+      });
 
     if (!existingProduct) {
       return res.status(404).json({

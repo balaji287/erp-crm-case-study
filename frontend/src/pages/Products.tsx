@@ -77,7 +77,9 @@ const Products = () => {
     setEditingProduct(null);
   };
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = async (
+    event: FormEvent
+  ) => {
     event.preventDefault();
 
     try {
@@ -86,7 +88,6 @@ const Products = () => {
         sku: form.sku,
         category: form.category,
         unitPrice: Number(form.unitPrice),
-        currentStock: Number(form.currentStock),
         minStock: Number(form.minStock),
         warehouse: form.warehouse,
       };
@@ -97,7 +98,12 @@ const Products = () => {
           payload
         );
       } else {
-        await api.post("/products", payload);
+        await api.post("/products", {
+          ...payload,
+          currentStock: Number(
+            form.currentStock
+          ),
+        });
       }
 
       resetForm();
@@ -121,7 +127,9 @@ const Products = () => {
       sku: product.sku,
       category: product.category,
       unitPrice: product.unitPrice,
-      currentStock: String(product.currentStock),
+      currentStock: String(
+        product.currentStock
+      ),
       minStock: String(product.minStock),
       warehouse: product.warehouse,
     });
@@ -141,7 +149,10 @@ const Products = () => {
 
     try {
       await api.delete(`/products/${id}`);
+
       await fetchProducts();
+
+      setError("");
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
@@ -166,10 +177,15 @@ const Products = () => {
 
   return (
     <div className="dashboard-page">
+      {/* PAGE HEADER */}
+
       <div className="page-title-row">
         <div>
           <h1>Products</h1>
-          <p>Manage products and inventory</p>
+
+          <p>
+            Manage products and inventory
+          </p>
         </div>
 
         <button
@@ -178,19 +194,26 @@ const Products = () => {
             if (showForm) {
               handleCancel();
             } else {
+              resetForm();
               setShowForm(true);
             }
           }}
         >
-          {showForm ? "Cancel" : "+ Add Product"}
+          {showForm
+            ? "Cancel"
+            : "+ Add Product"}
         </button>
       </div>
+
+      {/* ERROR */}
 
       {error && (
         <div className="page-error">
           {error}
         </div>
       )}
+
+      {/* PRODUCT FORM */}
 
       {showForm && (
         <div className="form-card">
@@ -202,8 +225,11 @@ const Products = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
+              {/* NAME */}
+
               <div className="form-group">
                 <label>Name *</label>
+
                 <input
                   name="name"
                   value={form.name}
@@ -212,8 +238,11 @@ const Products = () => {
                 />
               </div>
 
+              {/* SKU */}
+
               <div className="form-group">
                 <label>SKU *</label>
+
                 <input
                   name="sku"
                   value={form.sku}
@@ -222,8 +251,11 @@ const Products = () => {
                 />
               </div>
 
+              {/* CATEGORY */}
+
               <div className="form-group">
                 <label>Category *</label>
+
                 <input
                   name="category"
                   value={form.category}
@@ -232,8 +264,11 @@ const Products = () => {
                 />
               </div>
 
+              {/* UNIT PRICE */}
+
               <div className="form-group">
                 <label>Unit Price *</label>
+
                 <input
                   type="number"
                   name="unitPrice"
@@ -245,19 +280,41 @@ const Products = () => {
                 />
               </div>
 
+              {/* INITIAL STOCK */}
+
               <div className="form-group">
-                <label>Current Stock</label>
+                <label>
+                  {editingProduct
+                    ? "Current Stock"
+                    : "Initial Stock"}
+                </label>
+
                 <input
                   type="number"
                   name="currentStock"
                   value={form.currentStock}
                   onChange={handleChange}
                   min="0"
+                  disabled={Boolean(
+                    editingProduct
+                  )}
                 />
+
+                {editingProduct && (
+                  <small>
+                    Stock can only be changed
+                    through stock movements.
+                  </small>
+                )}
               </div>
 
+              {/* MINIMUM STOCK */}
+
               <div className="form-group">
-                <label>Minimum Stock</label>
+                <label>
+                  Minimum Stock
+                </label>
+
                 <input
                   type="number"
                   name="minStock"
@@ -267,8 +324,11 @@ const Products = () => {
                 />
               </div>
 
+              {/* WAREHOUSE */}
+
               <div className="form-group">
                 <label>Warehouse *</label>
+
                 <input
                   name="warehouse"
                   value={form.warehouse}
@@ -290,10 +350,15 @@ const Products = () => {
         </div>
       )}
 
+      {/* PRODUCT TABLE */}
+
       <div className="table-card">
         <div className="table-header">
           <h2>Product List</h2>
-          <span>{products.length} products</span>
+
+          <span>
+            {products.length} products
+          </span>
         </div>
 
         {products.length === 0 ? (
@@ -323,11 +388,19 @@ const Products = () => {
 
                   return (
                     <tr key={product.id}>
+                      {/* PRODUCT */}
+
                       <td>
-                        <strong>{product.name}</strong>
+                        <strong>
+                          {product.name}
+                        </strong>
                       </td>
 
+                      {/* SKU */}
+
                       <td>{product.sku}</td>
+
+                      {/* CATEGORY */}
 
                       <td>
                         <span className="badge">
@@ -335,9 +408,18 @@ const Products = () => {
                         </span>
                       </td>
 
+                      {/* PRICE */}
+
                       <td>
-                        ₹{Number(product.unitPrice).toLocaleString("en-IN")}
+                        ₹
+                        {Number(
+                          product.unitPrice
+                        ).toLocaleString(
+                          "en-IN"
+                        )}
                       </td>
+
+                      {/* STOCK */}
 
                       <td>
                         <span
@@ -351,14 +433,22 @@ const Products = () => {
                         </span>
                       </td>
 
-                      <td>{product.warehouse}</td>
+                      {/* WAREHOUSE */}
+
+                      <td>
+                        {product.warehouse}
+                      </td>
+
+                      {/* ACTIONS */}
 
                       <td>
                         <div className="action-buttons">
                           <button
                             className="edit-button"
                             onClick={() =>
-                              handleEdit(product)
+                              handleEdit(
+                                product
+                              )
                             }
                           >
                             Edit
@@ -367,7 +457,9 @@ const Products = () => {
                           <button
                             className="danger-button"
                             onClick={() =>
-                              handleDelete(product.id)
+                              handleDelete(
+                                product.id
+                              )
                             }
                           >
                             Delete

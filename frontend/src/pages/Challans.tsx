@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 
 interface Customer {
@@ -36,34 +37,66 @@ interface Challan {
 }
 
 const Challans = () => {
-  const [challans, setChallans] = useState<Challan[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [searchParams] = useSearchParams();
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const customerIdFromUrl =
+    searchParams.get("customerId");
 
-  const [showForm, setShowForm] = useState(false);
+  const [challans, setChallans] =
+    useState<Challan[]>([]);
 
-  const [challanNumber, setChallanNumber] = useState("");
-  const [customerId, setCustomerId] = useState("");
-  const [productId, setProductId] = useState("");
-  const [quantity, setQuantity] = useState("1");
+  const [customers, setCustomers] =
+    useState<Customer[]>([]);
+
+  const [products, setProducts] =
+    useState<Product[]>([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState("");
+
+  const [showForm, setShowForm] =
+    useState(false);
+
+  const [challanNumber, setChallanNumber] =
+    useState("");
+
+  const [customerId, setCustomerId] =
+    useState("");
+
+  const [productId, setProductId] =
+    useState("");
+
+  const [quantity, setQuantity] =
+    useState("1");
 
   const fetchData = async () => {
     try {
       setLoading(true);
 
-      const [challansResponse, customersResponse, productsResponse] =
-        await Promise.all([
-          api.get("/challans"),
-          api.get("/customers"),
-          api.get("/products"),
-        ]);
+      const [
+        challansResponse,
+        customersResponse,
+        productsResponse,
+      ] = await Promise.all([
+        api.get("/challans"),
+        api.get("/customers"),
+        api.get("/products"),
+      ]);
 
-      setChallans(challansResponse.data.data);
-      setCustomers(customersResponse.data.data);
-      setProducts(productsResponse.data.data);
+      setChallans(
+        challansResponse.data.data
+      );
+
+      setCustomers(
+        customersResponse.data.data
+      );
+
+      setProducts(
+        productsResponse.data.data
+      );
 
       setError("");
     } catch (err: any) {
@@ -80,6 +113,13 @@ const Challans = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (customerIdFromUrl) {
+      setCustomerId(customerIdFromUrl);
+      setShowForm(true);
+    }
+  }, [customerIdFromUrl]);
+
   const resetForm = () => {
     setChallanNumber("");
     setCustomerId("");
@@ -87,7 +127,9 @@ const Challans = () => {
     setQuantity("1");
   };
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = async (
+    event: FormEvent
+  ) => {
     event.preventDefault();
 
     try {
@@ -103,7 +145,9 @@ const Challans = () => {
       });
 
       resetForm();
+
       setShowForm(false);
+
       setError("");
 
       await fetchData();
@@ -115,7 +159,9 @@ const Challans = () => {
     }
   };
 
-  const handleConfirm = async (id: number) => {
+  const handleConfirm = async (
+    id: number
+  ) => {
     const confirmed = window.confirm(
       "Confirm this challan? Stock will be reduced."
     );
@@ -125,7 +171,9 @@ const Challans = () => {
     }
 
     try {
-      await api.post(`/challans/${id}/confirm`);
+      await api.post(
+        `/challans/${id}/confirm`
+      );
 
       setError("");
 
@@ -148,11 +196,15 @@ const Challans = () => {
 
   return (
     <div className="dashboard-page">
+      {/* PAGE HEADER */}
+
       <div className="page-title-row">
         <div>
           <h1>Challans</h1>
+
           <p>
-            Manage delivery challans and dispatch stock
+            Manage delivery challans and
+            dispatch stock
           </p>
         </div>
 
@@ -166,9 +218,13 @@ const Challans = () => {
             setShowForm(!showForm);
           }}
         >
-          {showForm ? "Cancel" : "+ Create Challan"}
+          {showForm
+            ? "Cancel"
+            : "+ Create Challan"}
         </button>
       </div>
+
+      {/* ERROR */}
 
       {error && (
         <div className="page-error">
@@ -176,24 +232,34 @@ const Challans = () => {
         </div>
       )}
 
+      {/* CREATE CHALLAN FORM */}
+
       {showForm && (
         <div className="form-card">
           <h2>Create Challan</h2>
 
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
+              {/* CHALLAN NUMBER */}
+
               <div className="form-group">
-                <label>Challan Number *</label>
+                <label>
+                  Challan Number *
+                </label>
 
                 <input
                   value={challanNumber}
                   onChange={(event) =>
-                    setChallanNumber(event.target.value)
+                    setChallanNumber(
+                      event.target.value
+                    )
                   }
                   placeholder="CH-0002"
                   required
                 />
               </div>
+
+              {/* CUSTOMER */}
 
               <div className="form-group">
                 <label>Customer *</label>
@@ -201,7 +267,9 @@ const Challans = () => {
                 <select
                   value={customerId}
                   onChange={(event) =>
-                    setCustomerId(event.target.value)
+                    setCustomerId(
+                      event.target.value
+                    )
                   }
                   required
                 >
@@ -209,19 +277,24 @@ const Challans = () => {
                     Select customer
                   </option>
 
-                  {customers.map((customer) => (
-                    <option
-                      key={customer.id}
-                      value={customer.id}
-                    >
-                      {customer.name}
-                      {customer.businessName
-                        ? ` - ${customer.businessName}`
-                        : ""}
-                    </option>
-                  ))}
+                  {customers.map(
+                    (customer) => (
+                      <option
+                        key={customer.id}
+                        value={customer.id}
+                      >
+                        {customer.name}
+
+                        {customer.businessName
+                          ? ` - ${customer.businessName}`
+                          : ""}
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
+
+              {/* PRODUCT */}
 
               <div className="form-group">
                 <label>Product *</label>
@@ -229,7 +302,9 @@ const Challans = () => {
                 <select
                   value={productId}
                   onChange={(event) =>
-                    setProductId(event.target.value)
+                    setProductId(
+                      event.target.value
+                    )
                   }
                   required
                 >
@@ -237,17 +312,25 @@ const Challans = () => {
                     Select product
                   </option>
 
-                  {products.map((product) => (
-                    <option
-                      key={product.id}
-                      value={product.id}
-                    >
-                      {product.name} - {product.sku} (
-                      {product.currentStock} in stock)
-                    </option>
-                  ))}
+                  {products.map(
+                    (product) => (
+                      <option
+                        key={product.id}
+                        value={product.id}
+                      >
+                        {product.name} -{" "}
+                        {product.sku} (
+                        {
+                          product.currentStock
+                        }{" "}
+                        in stock)
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
+
+              {/* QUANTITY */}
 
               <div className="form-group">
                 <label>Quantity *</label>
@@ -257,7 +340,9 @@ const Challans = () => {
                   min="1"
                   value={quantity}
                   onChange={(event) =>
-                    setQuantity(event.target.value)
+                    setQuantity(
+                      event.target.value
+                    )
                   }
                   required
                 />
@@ -273,6 +358,8 @@ const Challans = () => {
           </form>
         </div>
       )}
+
+      {/* CHALLAN TABLE */}
 
       <div className="table-card">
         <div className="table-header">
@@ -303,67 +390,109 @@ const Challans = () => {
               </thead>
 
               <tbody>
-                {challans.map((challan) => (
-                  <tr key={challan.id}>
-                    <td>
-                      <strong>
-                        {challan.challanNumber}
-                      </strong>
-                    </td>
+                {challans.map(
+                  (challan) => (
+                    <tr
+                      key={challan.id}
+                    >
+                      {/* CHALLAN */}
 
-                    <td>
-                      {challan.customer.name}
-                    </td>
+                      <td>
+                        <strong>
+                          {
+                            challan.challanNumber
+                          }
+                        </strong>
+                      </td>
 
-                    <td>
-                      {challan.items.map((item) => (
-                        <div key={item.id}>
-                          {item.productName} ×{" "}
-                          {item.quantity}
-                        </div>
-                      ))}
-                    </td>
+                      {/* CUSTOMER */}
 
-                    <td>
-                      {challan.totalQuantity}
-                    </td>
-
-                    <td>
-                      <span
-                        className={
-                          challan.status === "CONFIRMED"
-                            ? "status-badge active"
-                            : "status-badge inactive"
+                      <td>
+                        {
+                          challan.customer
+                            .name
                         }
-                      >
-                        {challan.status}
-                      </span>
-                    </td>
+                      </td>
 
-                    <td>
-                      {new Date(
-                        challan.createdAt
-                      ).toLocaleString("en-IN")}
-                    </td>
+                      {/* ITEMS */}
 
-                    <td>
-                      {challan.status === "DRAFT" ? (
-                        <button
-                          className="primary-button"
-                          onClick={() =>
-                            handleConfirm(challan.id)
+                      <td>
+                        {challan.items.map(
+                          (item) => (
+                            <div
+                              key={item.id}
+                            >
+                              {
+                                item.productName
+                              }{" "}
+                              ×{" "}
+                              {
+                                item.quantity
+                              }
+                            </div>
+                          )
+                        )}
+                      </td>
+
+                      {/* TOTAL */}
+
+                      <td>
+                        {
+                          challan.totalQuantity
+                        }
+                      </td>
+
+                      {/* STATUS */}
+
+                      <td>
+                        <span
+                          className={
+                            challan.status ===
+                            "CONFIRMED"
+                              ? "status-badge active"
+                              : "status-badge inactive"
                           }
                         >
-                          Confirm
-                        </button>
-                      ) : (
-                        <span>
-                          Confirmed
+                          {
+                            challan.status
+                          }
                         </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+
+                      {/* DATE */}
+
+                      <td>
+                        {new Date(
+                          challan.createdAt
+                        ).toLocaleString(
+                          "en-IN"
+                        )}
+                      </td>
+
+                      {/* ACTION */}
+
+                      <td>
+                        {challan.status ===
+                        "DRAFT" ? (
+                          <button
+                            className="primary-button"
+                            onClick={() =>
+                              handleConfirm(
+                                challan.id
+                              )
+                            }
+                          >
+                            Confirm
+                          </button>
+                        ) : (
+                          <span>
+                            Confirmed
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                )}
               </tbody>
             </table>
           </div>

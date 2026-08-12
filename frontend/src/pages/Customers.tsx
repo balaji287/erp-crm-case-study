@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 interface Customer {
@@ -14,25 +15,30 @@ interface Customer {
   notes: string | null;
 }
 
+const emptyForm = {
+  name: "",
+  mobile: "",
+  email: "",
+  businessName: "",
+  gstNumber: "",
+  type: "WHOLESALE",
+  address: "",
+  status: "ACTIVE",
+  notes: "",
+};
+
 const Customers = () => {
+  const navigate = useNavigate();
+
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingCustomer, setEditingCustomer] =
     useState<Customer | null>(null);
+  const [search, setSearch] = useState("");
 
-  const [form, setForm] = useState({
-    name: "",
-    mobile: "",
-    email: "",
-    businessName: "",
-    gstNumber: "",
-    type: "WHOLESALE",
-    address: "",
-    status: "ACTIVE",
-    notes: "",
-  });
+  const [form, setForm] = useState(emptyForm);
 
   const fetchCustomers = async () => {
     try {
@@ -82,18 +88,7 @@ const Customers = () => {
         await api.post("/customers", form);
       }
 
-      setForm({
-        name: "",
-        mobile: "",
-        email: "",
-        businessName: "",
-        gstNumber: "",
-        type: "WHOLESALE",
-        address: "",
-        status: "ACTIVE",
-        notes: "",
-      });
-
+      setForm(emptyForm);
       setEditingCustomer(null);
       setShowForm(false);
       setError("");
@@ -128,20 +123,9 @@ const Customers = () => {
 
   const handleCancelEdit = () => {
     setEditingCustomer(null);
-
-    setForm({
-      name: "",
-      mobile: "",
-      email: "",
-      businessName: "",
-      gstNumber: "",
-      type: "WHOLESALE",
-      address: "",
-      status: "ACTIVE",
-      notes: "",
-    });
-
+    setForm(emptyForm);
     setShowForm(false);
+    setError("");
   };
 
   const handleDelete = async (id: number) => {
@@ -156,6 +140,7 @@ const Customers = () => {
     try {
       await api.delete(`/customers/${id}`);
       await fetchCustomers();
+      setError("");
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
@@ -163,6 +148,28 @@ const Customers = () => {
       );
     }
   };
+
+  const filteredCustomers = customers.filter((customer) => {
+    const searchText = search.toLowerCase().trim();
+
+    if (!searchText) {
+      return true;
+    }
+
+    return (
+      customer.name.toLowerCase().includes(searchText) ||
+      customer.businessName
+        .toLowerCase()
+        .includes(searchText) ||
+      customer.mobile.includes(searchText) ||
+      customer.email.toLowerCase().includes(searchText) ||
+      customer.gstNumber
+        .toLowerCase()
+        .includes(searchText) ||
+      customer.type.toLowerCase().includes(searchText) ||
+      customer.status.toLowerCase().includes(searchText)
+    );
+  });
 
   if (loading) {
     return (
@@ -174,10 +181,13 @@ const Customers = () => {
 
   return (
     <div className="dashboard-page">
+      {/* PAGE HEADER */}
       <div className="page-title-row">
         <div>
           <h1>Customers</h1>
-          <p>Manage your customers and business contacts</p>
+          <p>
+            Manage your customers and business contacts
+          </p>
         </div>
 
         <button
@@ -186,7 +196,10 @@ const Customers = () => {
             if (showForm) {
               handleCancelEdit();
             } else {
+              setEditingCustomer(null);
+              setForm(emptyForm);
               setShowForm(true);
+              setError("");
             }
           }}
         >
@@ -194,12 +207,14 @@ const Customers = () => {
         </button>
       </div>
 
+      {/* ERROR */}
       {error && (
         <div className="page-error">
           {error}
         </div>
       )}
 
+      {/* CUSTOMER FORM */}
       {showForm && (
         <div className="form-card">
           <h2>
@@ -212,54 +227,65 @@ const Customers = () => {
             <div className="form-grid">
               <div className="form-group">
                 <label>Name *</label>
+
                 <input
                   name="name"
                   value={form.name}
                   onChange={handleChange}
                   required
+                  placeholder="Customer name"
                 />
               </div>
 
               <div className="form-group">
                 <label>Mobile *</label>
+
                 <input
                   name="mobile"
                   value={form.mobile}
                   onChange={handleChange}
                   required
+                  placeholder="Mobile number"
                 />
               </div>
 
               <div className="form-group">
                 <label>Email</label>
+
                 <input
                   type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
+                  placeholder="Email address"
                 />
               </div>
 
               <div className="form-group">
                 <label>Business Name</label>
+
                 <input
                   name="businessName"
                   value={form.businessName}
                   onChange={handleChange}
+                  placeholder="Business name"
                 />
               </div>
 
               <div className="form-group">
                 <label>GST Number</label>
+
                 <input
                   name="gstNumber"
                   value={form.gstNumber}
                   onChange={handleChange}
+                  placeholder="GST number"
                 />
               </div>
 
               <div className="form-group">
                 <label>Type</label>
+
                 <select
                   name="type"
                   value={form.type}
@@ -268,6 +294,7 @@ const Customers = () => {
                   <option value="WHOLESALE">
                     Wholesale
                   </option>
+
                   <option value="RETAIL">
                     Retail
                   </option>
@@ -276,6 +303,7 @@ const Customers = () => {
 
               <div className="form-group">
                 <label>Status</label>
+
                 <select
                   name="status"
                   value={form.status}
@@ -284,6 +312,7 @@ const Customers = () => {
                   <option value="ACTIVE">
                     Active
                   </option>
+
                   <option value="INACTIVE">
                     Inactive
                   </option>
@@ -292,45 +321,79 @@ const Customers = () => {
 
               <div className="form-group">
                 <label>Address</label>
+
                 <input
                   name="address"
                   value={form.address}
                   onChange={handleChange}
+                  placeholder="Customer address"
                 />
               </div>
 
               <div className="form-group form-full">
                 <label>Notes</label>
+
                 <textarea
                   name="notes"
                   value={form.notes}
                   onChange={handleChange}
                   rows={3}
+                  placeholder="Additional notes"
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="primary-button"
-            >
-              {editingCustomer
-                ? "Update Customer"
-                : "Create Customer"}
-            </button>
+            <div className="action-buttons">
+              <button
+                type="submit"
+                className="primary-button"
+              >
+                {editingCustomer
+                  ? "Update Customer"
+                  : "Create Customer"}
+              </button>
+
+              {editingCustomer && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleCancelEdit}
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
           </form>
         </div>
       )}
 
+      {/* CUSTOMER TABLE */}
       <div className="table-card">
         <div className="table-header">
-          <h2>Customer List</h2>
-          <span>{customers.length} customers</span>
+          <div>
+            <h2>Customer List</h2>
+
+            <span>
+              {filteredCustomers.length} customers
+              {search && ` found`}
+            </span>
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search customers..."
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+          />
         </div>
 
-        {customers.length === 0 ? (
+        {filteredCustomers.length === 0 ? (
           <div className="empty-state">
-            No customers found.
+            {search
+              ? "No customers match your search."
+              : "No customers found."}
           </div>
         ) : (
           <div className="table-wrapper">
@@ -347,25 +410,55 @@ const Customers = () => {
               </thead>
 
               <tbody>
-                {customers.map((customer) => (
+                {filteredCustomers.map((customer) => (
                   <tr key={customer.id}>
+                    {/* NAME */}
                     <td>
-                      <strong>{customer.name}</strong>
-                      <small>{customer.email}</small>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `/customers/${customer.id}`
+                          )
+                        }
+                        style={{
+                          background: "none",
+                          border: "none",
+                          padding: 0,
+                          cursor: "pointer",
+                          textAlign: "left",
+                        }}
+                      >
+                        <strong>{customer.name}</strong>
+
+                        {customer.email && (
+                          <small
+                            style={{
+                              display: "block",
+                            }}
+                          >
+                            {customer.email}
+                          </small>
+                        )}
+                      </button>
                     </td>
 
+                    {/* BUSINESS */}
                     <td>
                       {customer.businessName || "-"}
                     </td>
 
+                    {/* MOBILE */}
                     <td>{customer.mobile}</td>
 
+                    {/* TYPE */}
                     <td>
                       <span className="badge">
                         {customer.type}
                       </span>
                     </td>
 
+                    {/* STATUS */}
                     <td>
                       <span
                         className={`status-badge ${
@@ -378,6 +471,7 @@ const Customers = () => {
                       </span>
                     </td>
 
+                    {/* ACTIONS */}
                     <td>
                       <div className="action-buttons">
                         <button

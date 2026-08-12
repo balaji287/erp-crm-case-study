@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Customers from "./pages/Customers";
+import CustomerDetail from "./pages/CustomerDetail";
 import Layout from "./components/Layout";
 import Products from "./pages/Products";
 import StockMovements from "./pages/StockMovements";
@@ -39,7 +41,10 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+          path="/dashboard"
+          element={<Dashboard />}
+        />
 
         <Route
           path="/customers"
@@ -47,28 +52,39 @@ function App() {
         />
 
         <Route
-  path="/products"
-  element={<Products />}
-/>
+          path="/customers/:id"
+          element={<CustomerDetail />}
+        />
 
         <Route
-  path="/stock-movements"
-  element={<StockMovements />}
-/>
+          path="/products"
+          element={<Products />}
+        />
 
-       <Route
-  path="/challans"
-  element={<Challans />}
-/>
-       <Route
-  path="/follow-ups"
-  element={<FollowUps />}
-/>
+        <Route
+          path="/stock-movements"
+          element={<StockMovements />}
+        />
+
+        <Route
+          path="/challans"
+          element={<Challans />}
+        />
+
+        <Route
+          path="/follow-ups"
+          element={<FollowUps />}
+        />
       </Route>
 
       <Route
         path="*"
-        element={<Navigate to="/dashboard" replace />}
+        element={
+          <Navigate
+            to="/dashboard"
+            replace
+          />
+        }
       />
     </Routes>
   );
